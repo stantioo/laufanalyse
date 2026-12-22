@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Laufanalyse, stantioo lab</title><meta name="robots" content="noindex"><meta name="theme-color" content="#120609">
+<style>
+{{CSS}}
+</style></head>
+<body>
+<nav class="topnav"><div class="nav3">
+ <a class="brand" href="#top"><img src="{{ICON}}" alt=""><span><b>stantioo lab</b><small>Laufanalyse</small></span></a>
+ <div class="steps" id="steps" role="navigation" aria-label="Kapitel"></div>
+ <a class="navnext" id="navnext" href="#notes"><span>Weiter</span><b id="navnextt">Aufsetzen</b><em>→</em></a>
+ <button class="menubtn" id="menubtn" aria-label="Kapitel" aria-expanded="false" aria-controls="sheet"><span id="menucur">Befund</span><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14"/></svg></button>
+ <div class="navprog" id="navprog"></div>
+</div></nav>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"></div>
+<div class="page">
+
+<!-- 00 Einstieg -->
+<section class="cell" id="top">
+ <div class="hgrid">
+  <div class="h-left">
+   <div class="eyebrow"><span class="box" data-b="name"></span><span data-b="setup"></span><span data-b="frames"></span></div>
+   <div class="hinweis" id="hinweis" hidden></div>
+   <h1 class="hl3" data-b="headline"></h1>
+   <p class="lede big" data-b="lede"></p>
+   <div class="kicker"><div class="num" data-b="kicknum"></div><p data-b="kicktxt"></p></div>
+   <div style="margin-top:16px"><canvas id="gauge"></canvas></div>
+   <div class="sum" id="sum"></div>
+   <div class="btns herobtns" style="margin-top:26px"><a class="btn on" href="#notes"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg><s>Analyse ansehen</s></a><a class="btn" href="#plan"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><s>Zum Plan</s></a></div>
+  </div>
+  <div class="h-right">
+   <div class="hfig"><img id="himg" alt="Dein Aufsetzen"><svg id="hsvg" viewBox="0 0 540 760" preserveAspectRatio="none"></svg>
+    <i class="corner c-tl"></i><i class="corner c-tr"></i><i class="corner c-bl"></i><i class="corner c-br"></i>
+    <span class="tag" style="left:24px;top:20px"><span data-b="primary"></span><br><span class="k2" id="hf"></span></span>
+    <span class="tag" style="right:24px;top:20px;text-align:right;color:#8FB0D9">Blau gestrichelt<br>Elite-Läufer</span></div>
+   <div class="figcap"><span>Moment des Aufsetzens</span><span class="w" data-b="heelcm"></span></div>
+  </div>
+ </div>
+ <div class="kibox" id="kibox" hidden><div class="kih"><h3>Was bei dir besonders ist</h3><span>Geschrieben von Claude aus deinen Messwerten</span></div><div class="kig"></div></div>
+</section>
+
+<!-- 01 Aufsetzen -->
+<section class="cell" id="notes">
+ <div class="bar"><span>02 Der Moment des Aufsetzens</span><span class="mid">Bild für Bild</span><span data-b="seitet"></span></div>
+ <h2 data-b="noteh"></h2>
+ <p class="lede" data-b="notelede"></p>
+ <div class="btns" id="tempo"></div>
+ <div class="nview" id="nview"><button class="on" data-v="photo">Video</button><button data-v="draw">Zeichnung</button></div>
+ <div class="nwrap"><div class="notes" id="notesbox">
+  <div class="photo"><img id="pimg" alt="Einzelbild beim Aufsetzen"><svg id="psvg" viewBox="0 0 540 760" preserveAspectRatio="none"></svg>
+   <i class="corner c-tl"></i><i class="corner c-tr"></i><i class="corner c-bl"></i><i class="corner c-br"></i>
+   <span class="tag" style="left:26px;top:20px" id="ptag"></span></div>
+  <div class="draw dots"><svg id="dsvg" viewBox="0 0 540 760"></svg>
+   <i class="corner c-tl"></i><i class="corner c-tr"></i><i class="corner c-bl"></i><i class="corner c-br"></i>
+   <span class="tag k2 dtag" style="right:26px;top:20px;text-align:right">Zeichnung<br>Maßstab aus dem Bandtempo</span></div>
+ </div>
+ <div><div class="list" id="list"></div><p class="nhint">Tippe auf eine Nummer im Bild oder einen Punkt in der Liste.</p></div></div>
+ <div class="strip"><span>Einzelbild beim ersten Bodenkontakt</span><span class="sl k2">/////////</span><span>Werte: Median über alle Schritte</span></div>
+</section>
+
+<!-- 02 Laufprofil -->
+<section class="cell light" id="profil">
+ <div class="bar"><span>03 Laufprofil</span><span class="mid">Aufsetzpunkt und Schrittfrequenz</span><span>Einteilung von stantioo</span></div>
+ <h2>Dein Profil: <em data-b="ptype"></em></h2>
+ <p class="lede">Zwei Messwerte bestimmen das Profil: wie weit die Ferse vor der Hüfte aufsetzt (Grenze 12 cm) und wie viele Schritte du pro Minute machst (Grenze <span data-b="cadl"></span>). Daraus ergeben sich vier Profile. Es ist eine Einordnung für das Training, keine medizinische Diagnose.</p>
+ <div class="chartgrid">
+  <div class="stage"><canvas id="quad"></canvas></div>
+  <div class="plist" id="plist"></div>
+ </div>
+ <p class="txt kitxt" id="kiprofil"></p>
+ <div class="typehd"><h5>Die vier Profile</h5><span class="swipe">Wischen<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+ <div class="types" id="types" style="margin-top:10px"></div>
+ <div class="dotsnav" id="tdots"></div>
+ <div class="strip"><span>Grenzwerte: 12 cm und <i style="font-style:normal" data-b="cadl"></i> Schritte pro Minute</span><span class="sl k2">/////////</span><span>Je Tempo neu bestimmt</span></div>
+</section>
+
+<!-- 03 Video -->
+<section class="cell" id="video">
+ <div class="bar"><span>04 Dein Video, vermessen</span><span class="mid" data-b="fpsT"></span><span data-b="nfT"></span></div>
+ <h2>Dein Lauf, <b>vermessen</b></h2>
+ <p class="lede" id="vlede">Die Linien folgen deinem Körper in jedem Einzelbild. Bei jedem Aufsetzen hält das Video kurz an und zeigt, wie weit die Ferse vor der Hüfte landet. Die Ebenen lassen sich einzeln ein- und ausblenden.</p>
+ <div class="vgrid">
+  <div class="vwrap" id="vwrap"><video id="vid" muted playsinline loop preload="auto"></video><canvas id="vcv"></canvas>
+   <div class="vbig" id="vbig"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg></div>
+   <div class="vctl"><button class="vbtn" id="vpp" aria-label="Abspielen"></button><div class="vbar" id="vbar"><i><b id="vprog"></b><span id="vmarks"></span></i></div><button class="vrate" id="vrate">1×</button></div>
+   <i class="corner c-tl"></i><i class="corner c-tr"></i></div>
+  <div class="ctl">
+   <div id="vviewwrap"><div class="ph"><span>Ansicht</span></div><div class="btns" style="margin:0" id="vview"></div></div>
+   <div id="vtempowrap"><div class="ph"><span>Tempo</span></div><div class="btns" style="margin:0" id="vtempo"></div></div>
+   <div><div class="ph"><span>Ebenen</span></div><div class="btns" style="margin:0" id="vlay"></div></div>
+   <div class="ro" id="vro"></div>
+   <p class="cap" style="margin:0">Die Punkte stammen aus der automatischen Posenerkennung und wurden über die Zeit geglättet. Maßgeblich sind die Mittelwerte über alle Schritte.</p>
+  </div>
+ </div>
+ <div class="strip"><span data-b="durT"></span><span class="sl k2">/////////</span><span data-b="nfT"></span></div>
+</section>
+
+<!-- 04 Fußbahn -->
+<section class="cell light" id="bahn">
+ <div class="bar"><span>05 Bahn des Fußes</span><span class="mid">Seitenansicht, von der Hüfte aus</span><span>cm</span></div>
+ <h2>Der Weg <b>deines Fußes</b></h2>
+ <p class="lede">So bewegt sich deine Ferse während eines Schritts, von der Seite gesehen. Die senkrechte Linie ist deine Hüfte. Rechts davon liegt alles, was vor dem Körper passiert. <b>Der rote Punkt ist das Aufsetzen</b>, das <span class="b">blaue Feld</span> der Bereich, in dem Elite-Läufer landen.</p>
+ <div class="btns" id="btempo"></div>
+ <div class="chartgrid">
+  <div class="stage dots" style="padding:10px"><canvas id="loop"></canvas><div class="tip" id="ltip"></div><i class="corner c-tl"></i><i class="corner c-tr"></i><i class="corner c-bl"></i><i class="corner c-br"></i></div>
+  <div class="side" id="lside"></div>
+ </div>
+ <div class="strip"><span>Median aller Schritte je Tempo</span><span class="sl k2">/////////</span><span>Blasse Punkte: Einzelbilder</span></div>
+</section>
+
+<!-- 05 Knie -->
+<section class="cell" id="knie">
+ <div class="bar"><span>06 Kniewinkel</span><span class="mid">Ein Schritt, von Aufsetzen zu Aufsetzen</span><span>Grad</span></div>
+ <h2>Dein Knie <b>im Schritt</b></h2>
+ <p class="lede" data-b="kneelede"></p>
+ <div class="btns" id="ktempo"></div>
+ <div class="chartgrid">
+  <div class="stage"><canvas id="kc"></canvas><div class="tip" id="ktip"></div></div>
+  <div class="side" id="kside"></div>
+ </div>
+ <div class="legend"><span><i style="color:var(--wine)"></i>Du, gewähltes Tempo</span><span id="kleg2"><i style="color:rgba(245,236,232,.35)"></i>Andere Tempi</span><span><i class="d" style="color:var(--blue)"></i>Elite-Läufer bei 12 km/h</span></div>
+ <div class="strip"><span>Median über alle Schritte</span><span class="sl k2">/////////</span><span>0 % = Aufsetzen</span></div>
+</section>
+
+<!-- 06 Werte -->
+<section class="cell" id="werte">
+ <div class="bar"><span>07 Alle Messwerte</span><span class="mid">Median je Tempo</span><span data-b="ntempi"></span></div>
+ <h2>Alle Werte, <b data-b="ntempiH"></b></h2>
+ <p class="lede">Jeweils der Median über alle Schritte <span data-b="wertbein"></span>. <span class="b">Blau schraffiert</span> ist der Bereich von Elite-Läufern, wo es einen Vergleich gibt. <span class="w">Rot</span> liegt außerhalb, <span class="g">grün</span> im günstigen Bereich. Tippe auf eine Zeile, um sie hervorzuheben.</p>
+ <table class="mt" id="mtab"></table>
+ <div class="strip"><span>Referenz: Elite-Läufer bei 10 und 12 km/h</span><span class="sl k2">/////////</span><span>Ohne Referenz kein Normwert</span></div>
+</section>
+
+<!-- 07 Vergleich -->
+<section class="cell" id="vergleich">
+ <div class="bar"><span>08 Vergleich</span><span class="mid" data-b="vergl"></span><span data-b="primary"></span></div>
+ <h2>Wo du von <b>Elite-Läufern</b> abweichst</h2>
+ <p class="lede kitxt" id="kivergl"></p>
+ <div class="two">
+  <div id="elitebox"><div class="ph"><span><span class="box">A</span>Abweichung bei <span data-b="primary"></span></span><span class="k3">Grad</span></div><canvas id="elite"></canvas>
+   <p class="txt"><b><span class="w">Rot</span> bist du, <span class="b">blau</span> das Mittel von Elite-Läufern.</b> <span data-b="elitetxt"></span></p></div>
+  <div><div class="ph"><span><span class="box">B</span>Aufsetzpunkt jedes gemessenen Schritts</span><span class="k3">cm vor der Hüfte</span></div><canvas id="hist"></canvas>
+   <p class="txt" id="histtxt"></p></div>
+ </div>
+ <div class="two" style="margin-top:40px" id="rearbox">
+  <div><div class="ph"><span><span class="box">C</span>Von hinten, Fuß zur Körpermitte</span><span class="k3" data-b="rearsp"></span></div><canvas id="rear"></canvas></div>
+  <div style="align-self:center"><p class="txt" id="reartxt"></p>
+  <p class="txt k3" style="font-size:12.5px" id="rearnote"></p></div>
+ </div>
+ <div class="strip"><span>Elite-Werte: MotionMetrix-Laufanalysen</span><span class="sl k2">/////////</span><span>Median je Tempo</span></div>
+</section>
+
+<!-- 09 Plan -->
+<section class="cell light" id="plan">
+ <div class="bar"><span>09 Trainingsplan</span><span class="mid">Auf Basis von Studien</span><span>6 Wochen</span></div>
+ <h2 data-b="planh"></h2>
+ <p class="lede" data-b="planlede"></p>
+ <div class="goodrow" id="goodrow"></div>
+ <p class="lede" data-b="planlede2" style="margin-top:22px"></p>
+ <div class="gantt" id="gantt"></div>
+ <div class="stack" id="stack"></div>
+ <div class="kibox" id="kiwoche" hidden><div class="kih"><h3>Deine Beispielwoche</h3><span>Für Woche 1 und 2, die Tage kannst du tauschen</span></div><div class="kig"></div></div>
+ <div class="avoidwrap"><i class="corner c-tl"></i><i class="corner c-tr"></i><i class="corner c-bl"></i><i class="corner c-br"></i>
+  <div class="hd"><h3>Bewusst vermeiden</h3><span class="w" style="font-size:10.5px" id="avoidn"></span></div>
+  <p class="txt" style="max-width:70ch">Das klingt naheliegend, passt aber nicht zu deinem Befund oder verlagert die Belastung an eine andere Stelle.</p>
+  <div class="avoid" id="avoid"></div>
+ </div>
+ <div class="kifrage"><div><h3>Noch Fragen zu deinem Lauf?</h3><p>Der Knopf öffnet Claude mit deinen Werten im Textfeld. Du musst nur noch auf Senden tippen. Das geht mit einem kostenlosen Konto.</p></div><a class="btn on" id="kifrage" target="_blank" rel="noreferrer"><s>Mit Claude weiterreden</s></a></div>
+ <div class="strip"><span>Umfang: höchstens +10 % in zwei Wochen</span><span class="sl k2">/////////</span><span>Nachtest am Ende von Woche 6</span></div>
+</section>
+
+<!-- 10 Beta -->
+<section class="cell" id="teilen">
+ <div class="bar"><span>10 Die App</span><span class="mid">Beta</span><span>Kostenlos</span></div>
+ <div class="ctabox"><i class="corner c-tl"></i><i class="corner c-tr"></i><i class="corner c-bl"></i><i class="corner c-br"></i>
+ <div class="cta cta3">
+  <div class="appmock"><div class="phone"><img src="{{APP}}" alt="Startbildschirm der App"></div></div>
+  <div>
+   <div class="appid"><img src="{{ICON}}" alt=""><span><b>Athletic Training</b><small>Die App von stantioo</small></span></div>
+   <h2>Diese Analyse ist Teil<br><b style="white-space:nowrap">meiner App</b></h2>
+   <p class="lede">Die Laufanalyse ist ein Feature der App, an der ich gerade baue. Falls du die App in Zukunft gerne als Beta testen möchtest, trag dich hier ein. Ich melde mich, sobald es losgeht.</p>
+   <ul class="perks">
+    <li><i>1</i><div><b>Früher Zugang zur Beta</b><span>Du erfährst als Erstes, wann es losgeht</span></div></li>
+    <li><i>2</i><div><b>Dein Feedback formt die App</b><span>Als Beta-Tester sagst du mir, was fehlt und was nervt</span></div></li>
+    <li><i>3</i><div><b>Die Laufanalyse direkt in der App</b><span>Befund und Plan an einem Ort, auch für deinen Nachtest</span></div></li>
+   </ul>
+  </div>
+  <div class="signup betadm" id="betadm">
+   <div class="ph"><span>Für die Beta eintragen</span><span class="k3">Kostenlos</span></div>
+   <p>Schick mir <b>BETA</b> als Nachricht auf Instagram. Ich setze dich auf die Liste und melde mich, sobald es losgeht.</p>
+   <a class="btn on sbtn" href="https://ig.me/m/stantioo" target="_blank" rel="noreferrer"><s>Nachricht an @stantioo</s></a>
+  </div>
+  <form class="signup" id="signup" novalidate hidden>
+   <div class="ph"><span>Für die Beta eintragen</span><span class="k3">Jederzeit abmelden</span></div>
+   <label><span>Vorname</span><input name="vorname" autocomplete="given-name" required maxlength="50"></label>
+   <label><span>E-Mail</span><input name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></label>
+   <input name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+   <label class="consent"><input type="checkbox" name="einwilligung" required><span>Mit deiner Anmeldung willigst du ein, dass ich dir E-Mails mit Tipps, Angeboten und Partner-Empfehlungen schicke. Abmelden jederzeit. <a href="https://stantioo.com/datenschutz" target="_blank" rel="noreferrer">Datenschutz</a></span></label>
+   <button class="btn on sbtn" type="submit"><s>Für die Beta eintragen</s></button>
+   <p class="smsg" id="smsg"></p>
+  </form>
+ </div>
+ </div>
+</section>
+
+<!-- 11 Rohdaten -->
+<section class="cell" id="methode">
+ <div class="bar"><span>Anhang: Rohdaten und Methode</span><span class="mid">Offengelegt</span><span>PubMed</span></div>
+ <h2>Rohdaten und <b>Methode</b></h2>
+ <div class="term" style="margin-top:20px"><div class="ph"><span>Bahn der Ferse, jedes zweite Einzelbild</span><span>cm vor (+) und hinter (−) der Hüfte</span></div><canvas id="raw"></canvas>
+  <p class="cap">Nach oben die Höhe über dem Band. Rot: mittlerer Aufsetzpunkt je Tempo. Blau schraffiert: Zielbereich 4 bis 9 cm.</p></div>
+ <div class="two">
+  <div><div class="ph"><span>Methode</span></div><dl class="m" id="meth"></dl></div>
+  <div><div class="ph"><span>Grenzen der Messung</span></div><ul class="lim" id="lim"></ul></div>
+ </div>
+ <details class="srcbox"><summary><span>Quellen, <span id="nsrc"></span> Studien</span><i class="chev"></i></summary><ol class="src" id="src"></ol></details>
+</section>
+<div class="foot"><span>stantioo lab</span><span data-b="footdate"></span></div>
+</div>
+<script>
+{{JS}}
+</script></body></html>
