@@ -49,13 +49,13 @@ function hatch(c,x,y,w,h,col,step=5){c.save();c.beginPath();c.rect(x,y,w,h);c.cl
 let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 const btn=(label,on,cls='')=>`<button class="btn ${cls} ${on?'on':''}" aria-pressed="${!!on}"><s>${label}</s></button>`;
 function segBtns(id,labels,cur,cb){const el=$(id);if(labels.length<2){el.style.display='none';return}el.classList.add('seg');el.style.gridTemplateColumns=`repeat(${labels.length},minmax(0,1fr))`;el.innerHTML=labels.map((s,i)=>btn(s,i===cur)).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=[...el.children].indexOf(b);[...el.children].forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-pressed',j===i)});cb(i)}}
-const tempoBtns=(id,cur,cb)=>segBtns(id,SP.map(s=>s+' km/h'),cur,cb);
+const tempoBtns=(id,cur,cb)=>segBtns(id,SP.map(s=>PERSON.geschaetzt?'≈ '+s.replace(/,0$/,'')+' km/h':s+' km/h'),cur,cb);
 const L=(a,b,st,w=1.2,dash='')=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${st}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
 const TX=(x,y,t,o='')=>`<text x="${x}" y="${y}" font-family="${MONO.replace(/"/g,'')}" ${o}>${t}</text>`;
 const ang2=(a,b,c)=>{const v1=[a[0]-b[0],a[1]-b[1]],v2=[c[0]-b[0],c[1]-b[1]];return Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)))))*180/Math.PI};
 
 /* ================= Texte binden ================= */
-const kmh=s=>s+' km/h';
+const kmh=s=>!s?'Ansicht von hinten':(PERSON.geschaetzt?'rund '+s.replace(/,0$/,''):s)+' km/h';
 const REARK=REAR&&(()=>{const k=[...REAR.knieL,...REAR.knieR],f=[...REAR.L,...REAR.R];return {ok:Math.min(...k)>-5,k:[Math.min(...k),Math.max(...k)],f:[Math.min(...f),Math.max(...f)]}})();
 const inBand=(v,a,b)=>v>=a&&v<=b;
 const SUM=(()=>{const v=k=>val(k),bad=[],ok=[],cad=v('cad'),tr=v('trunk'),el=v('elbow');
@@ -73,7 +73,7 @@ const SUM=(()=>{const v=k=>val(k),bad=[],ok=[],cad=v('cad'),tr=v('trunk'),el=v('
  return [bad,ok]})();
 const RET=new Date(Date.now()+42*864e5),RETT=RET.toLocaleDateString('de-AT',{day:'numeric',month:'long'});
 const kn=val('knee');
-const B={name:esc(PERSON.name)||'Deine Analyse',setup:(PERSON.band?'Laufband, ':'Draußen, ')+(NS>1?SP[0]+' bis '+kmh(SP[PR]):kmh(SP[0]))+(REAR?', seitlich und hinten':', seitlich'),frames:'Analyse vom '+PERSON.datum,
+const B={name:esc(PERSON.name)||'Deine Analyse',setup:(PERSON.band==null?'':PERSON.band?'Laufband, ':'Draußen, ')+(NS>1?kmh(SP[0]).replace(' km/h','')+' bis '+kmh(SP[PR]).replace('rund ',''):kmh(SP[0]))+(REAR?', seitlich und hinten':', seitlich'),frames:'Analyse vom '+PERSON.datum,
  headline:HEAD[0],lede:HEAD[1],
  kicknum:fx(val('heel'))+'<small>cm</small>',kicktxt:`So weit vor der Hüfte landet deine Ferse bei ${kmh(SP[PR])}. Elite-Läufer landen 4 bis 9 cm davor.`,
  primary:kmh(SP[PR]),heelcm:fx(val('heel'))+' cm vor der Hüfte',ptype:PT.n,
@@ -486,11 +486,11 @@ const METHOD=[
  ['Zuordnung','Beide Beine werden von Bild zu Bild verfolgt. Ausgewertet wird das Bein, das der Kamera näher ist.'],
  ['Glättung','Ausreißer werden über Knochenlängen und gleitenden Median ersetzt, danach leichte Glättung über 0,15 Sekunden.'],
  ['Bodenkontakt',`Der Fuß hat Bodenkontakt, sobald er sich mit dem ${BODEN} mitbewegt. Alle Werte sind der Median über alle Schritte.`],
- ['Maßstab','Aus dem Lauftempo: Im Kontakt wandert der Fuß genau so schnell nach hinten, wie du läufst.'+(PERSON.groesse?' Abgeglichen mit der Körpergröße.':'')],
+ PERSON.geschaetzt?['Maßstab und Tempo','Der Maßstab kommt aus deiner Körpergröße und der Länge deiner Beine im Bild. Im Kontakt wandert der Fuß genau so schnell nach hinten, wie du läufst. Daraus ist dein Tempo geschätzt, auf etwa 10 % genau.']:['Maßstab','Aus dem Lauftempo: Im Kontakt wandert der Fuß genau so schnell nach hinten, wie du läufst.'+(PERSON.groesse?' Abgeglichen mit der Körpergröße.':'')],
  ['Elite-Werte','Mittel aus MotionMetrix-Laufanalysen von Elite-Läufern bei 10 und 12 km/h. Das ist eine Orientierung, kein Normwert.'],
  ...(KI?[['Texte und Plan','Claude, eine KI von Anthropic, hat aus deinen Messwerten die Einschätzung geschrieben und den Plan aus geprüften Übungen zusammengestellt. '+(PERSON.eigen?'':'Claude hat nur Zahlen, deinen Vornamen und deine Angaben bekommen, nicht das Video. ')+'Die Zahlen im Befund wurden danach automatisch mit der Messung verglichen.']]:[]),
  ['Genauigkeit','Geschätzt: Frequenz ±1 pro Minute, Bodenkontakt ±20 ms, Winkel ±3 bis 5°, Abstände ±3 cm.']];
-const LIMITS=['Kräfte lassen sich aus Video nicht messen. Aussagen dazu stammen aus den zitierten Studien.','Der Maßstab hängt vom angegebenen Tempo ab. Zeigt das Laufband falsch an, verschieben sich alle Werte in Zentimetern um denselben Anteil.',`Dein ${RE?'linkes':'rechtes'} Bein ist verdeckt und wird nicht ausgewertet.`,'Der Bericht ersetzt keine medizinische Untersuchung. Bei Schmerzen bitte ärztlich abklären lassen.'];
+const LIMITS=['Kräfte lassen sich aus Video nicht messen. Aussagen dazu stammen aus den zitierten Studien.',PERSON.geschaetzt?'Der Maßstab geht von durchschnittlich langen Beinen aus. Sind deine länger oder kürzer, verschieben sich Tempo und Zentimeter um denselben Anteil. Winkel und Schrittfrequenz sind davon nicht betroffen.':'Der Maßstab hängt vom angegebenen Tempo ab. Zeigt das Laufband falsch an, verschieben sich alle Werte in Zentimetern um denselben Anteil.',`Dein ${RE?'linkes':'rechtes'} Bein ist verdeckt und wird nicht ausgewertet.`,'Der Bericht ersetzt keine medizinische Untersuchung. Bei Schmerzen bitte ärztlich abklären lassen.'];
 $('meth').innerHTML=METHOD.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
 $('lim').innerHTML=LIMITS.map((l,i)=>`<li><span class="k3">${i+1}</span><span>${l}</span></li>`).join('');
 $('src').innerHTML=REFS.map(([a,t,typ,pm],i)=>`<li><span class="k3">${i+1}</span><div><span class="a">${a}</span> <span class="t">${t}</span><br><span class="k3">${typ}</span>  <a href="https://pubmed.ncbi.nlm.nih.gov/${pm}/" target="_blank" rel="noreferrer">PMID ${pm}</a></div></li>`).join('');

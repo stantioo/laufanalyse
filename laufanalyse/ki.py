@@ -93,17 +93,20 @@ def frequenzgrenze(kmh):
 
 def fakten(person, laeufe, hinten=()):
     laeufe = sorted(laeufe, key=lambda l: l['tempo'])
-    a = [f'Vorname: {person["name"] or "nicht angegeben"}', 'Gelaufen auf dem Laufband' if person['band'] else 'Draußen gelaufen',
+    km = lambda t: ('rund ' + z(t, 0 if t == int(t) else 1) if person.get('geschaetzt') else z(t)) + ' km/h'
+    a = [f'Vorname: {person["name"] or "nicht angegeben"}', *(['Gelaufen auf dem Laufband' if person['band'] else 'Draußen gelaufen'] if person.get('band') is not None else []),
          f'Ziel: {ZIELE[person["ziel"]]}' if person.get('ziel') else 'Ziel: nicht angegeben',
          f'Läufe pro Woche: {person["laeufe"]}' if person.get('laeufe') else 'Läufe pro Woche: nicht angegeben, nimm 3',
-         f'Schnellstes gemessenes Tempo (Hauptwert): {z(laeufe[-1]["tempo"])} km/h']
+         f'Schnellstes gemessenes Tempo (Hauptwert): {km(laeufe[-1]["tempo"])}']
+    if person.get('geschaetzt'):
+        a.append('Das Tempo ist aus dem Video geschätzt, auf etwa 10 % genau. Schreib immer „rund“ davor.')
     for l in laeufe:
         t, w, r = l['tempo'], l['res']['werte'], l['res']
         cm, grenze = [i['cm'] for i in r['ics']], frequenzgrenze(t)
         e = min(ELITE, key=lambda k: abs(k - t))
         e = ELITE[e] if abs(e - t) <= 1.6 else None
         ur = lambda gut, schlecht: 'auffällig' if schlecht else 'günstig' if gut else 'neutral'
-        a += [f'\nBei {z(t)} km/h, {len(cm)} Schritte gemessen',
+        a += [f'\nBei {km(t)}, {len(cm)} Schritte gemessen',
               f'- Ferse beim Aufsetzen {z(w["heel"])} cm vor der Hüfte, Elite 4 bis 9 cm: {ur(w["heel"] <= 9, w["heel"] > 9)}',
               f'  einzelne Schritte zwischen {z(min(cm))} und {z(max(cm))} cm, {sum(4 <= c <= 9 for c in cm)} von {len(cm)} im Zielbereich',
               f'- Schienbein beim Aufsetzen {z(w["shank"], 0, True)}° (plus = Fuß vor dem Knie), Elite −1°: {ur(w["shank"] <= 1.5, w["shank"] > 3)}',
@@ -122,13 +125,13 @@ def fakten(person, laeufe, hinten=()):
                          + ('auffällig' if (k == 'thigh' and d > 5) or (k == 'hip' and d < -5) else 'neutral'))
     if len(laeufe) > 1:
         x, y = laeufe[0]['res']['werte'], laeufe[-1]['res']['werte']
-        a.append(f'\nVeränderung von {z(laeufe[0]["tempo"])} auf {z(laeufe[-1]["tempo"])} km/h')
+        a.append(f'\nVeränderung von {km(laeufe[0]["tempo"])} auf {km(laeufe[-1]["tempo"])}')
         for name, k, e, f in (('Ferse vor der Hüfte', 'heel', ' cm', 1), ('Schienbein', 'shank', '°', 1), ('Knie beim Aufsetzen', 'knee', '°', 1), ('Schrittfrequenz', 'cad', ' pro Minute', 1),
                               ('Bodenkontakt', 'tc', ' ms', 1000), ('Auf und Ab der Hüfte', 'vo', ' cm', 1), ('Hüftstreckung', 'hip', '°', 1)):
             a.append(f'- {name}: {z((y[k] - x[k]) * f, 1 if e == " cm" else 0, True)}{e}')
     for l in hinten:
         r = l['res']
-        a.append(f'\nVon hinten bei {z(l["tempo"])} km/h: linker Fuß {z(r["fuss"]["L"])} cm und rechter Fuß {z(r["fuss"]["R"])} cm neben der Körpermitte')
+        a.append(f'\nVon hinten: linker Fuß {z(r["fuss"]["L"])} cm und rechter Fuß {z(r["fuss"]["R"])} cm neben der Körpermitte')
     if person['hinweise']:
         a.append('\nHinweise zur Aufnahme, bei der Deutung vorsichtig sein: ' + ' '.join(person['hinweise']))
     return '\n'.join(a)

@@ -11,7 +11,7 @@ Elite-Läufern und ein Plan für sechs Wochen, der zum Befund passt. Dasselbe Vi
 bash start.sh --name Anna --groesse 172 --seite 10,5=lauf1.mp4 --seite 12=lauf2.mov --hinten 12=hinten.mp4 --out bericht.html
 ```
 
-Tempo in km/h oder als Pace (`5:40`). Videos als `.mp4`, `.mov` oder `.zip`. Bricht der Aufruf ab, macht derselbe Befehl dort weiter.
+Tempo in km/h oder als Pace (`5:40`), oder ganz weglassen: Dann wird es mit der Körpergröße aus dem Video bestimmt, auf etwa 10 % genau. Videos als `.mp4`, `.mov` oder `.zip`. Bricht der Aufruf ab, macht derselbe Befehl dort weiter.
 
 ## Wie gemessen wird
 

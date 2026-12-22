@@ -16,10 +16,12 @@ from .video import Hinweis, auspacken, ausschnitt, eckdaten
 
 
 def paar(v):
-    """TEMPO=DATEI, Tempo mit Punkt oder Komma, in km/h oder als Pace 5:30."""
+    """DATEI oder TEMPO=DATEI, Tempo mit Punkt oder Komma, in km/h oder als Pace 5:30. Ohne Tempo wird es aus dem Video bestimmt."""
     links, gleich, pfad = v.partition('=')
-    if not gleich or not pfad:
-        raise argparse.ArgumentTypeError(f'erwartet TEMPO=DATEI, bekommen: {v}')
+    if not gleich or os.path.exists(v):
+        return None, v
+    if not pfad:
+        raise argparse.ArgumentTypeError(f'erwartet DATEI oder TEMPO=DATEI, bekommen: {v}')
     links = links.strip().lower().replace('km/h', '').replace('/km', '').strip()
     pace = re.fullmatch(r'(\d+):(\d{2})', links)
     try:
@@ -43,11 +45,12 @@ def lesen(pfad, a, ordner):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='laufanalyse', description='Laufvideo rein, Bericht raus.')
-    ap.add_argument('--seite', action='append', required=True, type=paar, metavar='TEMPO=DATEI', help='Video von der Seite, 1 bis 3 Tempi')
-    ap.add_argument('--hinten', action='append', default=[], type=paar, metavar='TEMPO=DATEI', help='Video von hinten (freiwillig)')
+    ap.add_argument('--seite', action='append', required=True, type=paar, metavar='[TEMPO=]DATEI', help='Video von der Seite, 1 bis 3 Tempi')
+    ap.add_argument('--hinten', action='append', default=[], type=paar, metavar='[TEMPO=]DATEI', help='Video von hinten (freiwillig)')
     ap.add_argument('--name', default='')
     ap.add_argument('--groesse', type=float, help='Körpergröße in cm')
-    ap.add_argument('--draussen', action='store_true', help='nicht auf dem Laufband gefilmt')
+    ap.add_argument('--laufband', dest='band', action='store_const', const=True, help='auf dem Laufband gefilmt, falls bekannt')
+    ap.add_argument('--draussen', dest='band', action='store_const', const=False, help='draußen gefilmt, falls bekannt')
     ap.add_argument('--start', type=float, default=1.0, help='Beginn der Messung in Sekunden')
     ap.add_argument('--dauer', type=float, default=8.0, help='gemessene Sekunden je Video')
     ap.add_argument('--ziel', choices=ZIELE, help='was die Person erreichen will')
@@ -60,12 +63,16 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if len(a.seite) > 3 or len(a.hinten) > 3:
         ap.error('höchstens 3 Tempi je Ansicht')
-    if len({zahl(t) for t, _ in a.seite}) < len(a.seite):
+    bekannt = [zahl(t) for t, _ in a.seite if t]
+    if len(set(bekannt)) < len(bekannt):
         ap.error('jedes Tempo darf nur einmal vorkommen')
     if a.groesse and a.groesse < 3:
         a.groesse *= 100                                             # 1.78 -> 178
     if a.groesse and not 120 <= a.groesse <= 230:
         ap.error('Körpergröße bitte in cm angeben, z. B. 178')
+    if not a.groesse and len(bekannt) < len(a.seite):
+        ap.error('Ohne Tempo ist die Körpergröße nötig (--groesse), sonst fehlt der Maßstab')
+    ort = lambda t: f', {zahl(t)} km/h' if t else ''
     os.makedirs(a.zwischenstand, exist_ok=True)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
 
@@ -73,9 +80,13 @@ def main(argv=None):
     with tempfile.TemporaryDirectory(prefix='lauf_') as ordner:
         try:
             for tempo, datei in a.seite:
-                print(f'Seite, {zahl(tempo)} km/h: {os.path.basename(datei)}', flush=True)
+                print(f'Seite{ort(tempo)}: {os.path.basename(datei)}', flush=True)
                 pfad, info, start, K, S = lesen(datei, a, ordner)
                 res = analyse(K, S, info['w'], info['fps'], tempo, a.groesse)
+                tempo = res['tempo']
+                if any(zahl(l['tempo']) == zahl(tempo) for l in laeufe):
+                    hinweise.append(f'{os.path.basename(datei)} zeigt das gleiche Tempo wie ein anderes Video und wurde weggelassen.')
+                    continue
                 laeufe.append({'tempo': tempo, 'pfad': pfad, 'info': info, 'start': start, 'res': res})
                 hinweise += [f'{zahl(tempo)} km/h: {h}' for h in res['hinweise']]
         except Hinweis as e:
@@ -83,14 +94,14 @@ def main(argv=None):
             return 2
         shank = sum(l['res']['unterschenkel_cm'] for l in laeufe) / len(laeufe)
         for tempo, datei in a.hinten:
-            print(f'Hinten, {zahl(tempo)} km/h: {os.path.basename(datei)}', flush=True)
+            print(f'Hinten{ort(tempo)}: {os.path.basename(datei)}', flush=True)
             try:
                 pfad, info, start, K, S = lesen(datei, a, ordner)
                 res = analyse_hinten(K, S, info['fps'], SHANK_ANTEIL * a.groesse if a.groesse else shank)
                 hinten.append({'tempo': tempo, 'pfad': pfad, 'info': info, 'start': start, 'res': res})
             except Hinweis as e:                                    # Rückansicht ist freiwillig, der Bericht kommt trotzdem
-                hinweise.append(f'Ansicht von hinten, {zahl(tempo)} km/h, weggelassen: {e}')
-        person = {'name': a.name.strip()[:40], 'datum': datetime.date.today().strftime('%d.%m.%Y'), 'band': not a.draussen, 'groesse': bool(a.groesse),
+                hinweise.append(f'Ansicht von hinten{ort(tempo)}, weggelassen: {e}')
+        person = {'name': a.name.strip()[:40], 'datum': datetime.date.today().strftime('%d.%m.%Y'), 'band': a.band, 'geschaetzt': len(bekannt) < len(a.seite), 'groesse': bool(a.groesse),
                   'hinweise': hinweise, 'ziel': a.ziel, 'laeufe': a.laeufe, 'eigen': bool(a.texte)}
         ki = None
         if a.ki:

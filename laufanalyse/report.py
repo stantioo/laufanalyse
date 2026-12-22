@@ -36,7 +36,7 @@ def packen(pts, schritt=1):
 
 
 def zahl(kmh):
-    return f'{kmh:.1f}'.replace('.', ',')
+    return f'{kmh:.1f}'.replace('.', ',') if kmh else ''
 
 
 def ausschnitt(oben, unten, mitte_x, breite, hoehe, fps):
@@ -112,7 +112,7 @@ def hinten_bauen(D, lauf, ordner, nr):
 
 
 def bauen(person, laeufe, hinten, ziel, ordner, ki=None):
-    laeufe, hinten = sorted(laeufe, key=lambda l: l['tempo']), sorted(hinten, key=lambda l: l['tempo'])
+    laeufe, hinten = sorted(laeufe, key=lambda l: l['tempo']), sorted(hinten, key=lambda l: l['tempo'] or 0)
     D = {'person': person, 'ki': ki, 'tempi': [], 'werte': {}, 'kurven': {}, 'pose': [], 'ov': [],
          'hinten': {'tempi': [], 'L': [], 'R': [], 'knieL': [], 'knieR': [], 'ov': []} if hinten else None}
     person['bilder'] = sum(l['res']['n'] if 'n' in l['res'] else len(l['res']['P']) for l in laeufe + hinten)

@@ -1,27 +1,20 @@
 # Deine Laufanalyse mit Claude
 
-**1. Filmen**
-Handy genau seitlich auf Hüfthöhe abstellen, der ganze Körper ist im Bild. 10 bis 15 Sekunden bei gleichem Tempo laufen, am besten auf dem
-Laufband und mit 60 Bildern pro Sekunde. Keine Zeitlupe.
+1. **Filmen:** genau von der Seite, Handy auf Hüfthöhe, ganzer Körper im Bild. 10 Sekunden reichen, keine Zeitlupe.
+2. **In Claude** (App oder Browser, kostenlos reicht) das Video anhängen und diesen Text dazu senden:
 
-**2. Einmal einschalten**
-In Claude: Einstellungen, Funktionen, „Codeausführung und Dateierstellung“ an. Ein kostenloses Konto reicht.
+```
+Mach meine Laufanalyse aus dem Video, das ich angehängt habe.
 
-**3. Video anhängen, Text einfügen, Klammern ausfüllen, senden**
+Vorname:
+Größe in cm:
+Ziel (schneller, länger, lockerer oder Anfänger):
+Läufe pro Woche:
 
----
+Fehlt oben etwas, frag mich kurz danach. Lade dann mit `git clone --depth 1 https://github.com/stantioo/laufanalyse /tmp/laufanalyse` das Messprogramm in deine Code-Umgebung, lies `/tmp/laufanalyse/ANLEITUNG.md` und mach es genau so. Am Ende will ich den fertigen Bericht als Datei.
+```
 
-Mach meine Laufanalyse mit dem Video, das ich angehängt habe.
+Claude nimmt das Video nicht an? Dann in Claude unter Einstellungen, Funktionen „Codeausführung und Dateierstellung“ einschalten. Normalerweise
+ist das schon an. Größer als 30 MB darf das Video nicht sein.
 
-Vorname: [ ]
-Größe: [ ] cm
-Tempo im Video: [ ] km/h
-Gefilmt: [Laufband oder draußen]
-Mein Ziel: [schneller, längere Strecken, lockerer laufen oder gut anfangen]
-Läufe pro Woche: [ ]
-
-So gehst du vor: Führe in deiner Code-Umgebung `git clone --depth 1 https://github.com/stantioo/laufanalyse /tmp/laufanalyse` aus, lies `/tmp/laufanalyse/ANLEITUNG.md` und halte dich genau daran. Das Programm misst, du schreibst daraus meine persönliche Auswertung und meinen Plan. Gib mir am Ende den fertigen Bericht als Datei.
-
----
-
-Mehrere Tempi? Je Tempo ein Video anhängen und die Tempi in derselben Reihenfolge nennen.
+Mehrere Tempi? Einfach je Tempo ein Video anhängen, bis zu drei.

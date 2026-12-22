@@ -136,7 +136,7 @@ def analyse(K, S, breite, fps, tempo=None, groesse=None):
     tempi = [float(np.polyfit(f, fuss_x[f], 1)[0]) for f in flach if len(f) >= 2]
     if len(grob) < 4:
         raise Hinweis(f'Nur {len(grob)} vollständige Schritte erkannt, nötig sind mindestens 4 mit dem vorderen Bein. '
-                      'Bitte mindestens 10 Sekunden am Stück filmen, auf dem Laufband oder mit mitbewegter Kamera.')
+                      'Bitte mindestens 10 Sekunden am Stück filmen, auf dem Laufband oder mit mitbewegter Kamera, und nicht in Zeitlupe.')
     vb = float(np.median(tempi))
     if vb >= 0:
         raise Hinweis('Die Laufrichtung ist nicht eindeutig. Bitte genau von der Seite filmen.')
@@ -165,6 +165,11 @@ def analyse(K, S, breite, fps, tempo=None, groesse=None):
     if not pxcm:
         raise Hinweis('Ohne Tempo oder Körpergröße gibt es keinen Maßstab. Bitte eines davon angeben.')
 
+    if not tempo:
+        # Im Kontakt wandert der Fuß genau mit Lauftempo nach hinten. Mit dem Maßstab aus der Körpergröße ergibt das km/h, auf etwa 10 % genau
+        tempo = round(-vb * fps / pxcm / 100 * 3.6 * 2) / 2
+        if not 4 <= tempo <= 30:
+            raise Hinweis('Das Lauftempo lässt sich nicht erkennen. Bitte in normaler Geschwindigkeit filmen, nicht in Zeitlupe.')
     bei = lambda sig, x: float(np.interp(x, t, sig))
     w_th, w_sh = winkel(hip, kn), winkel(kn, an)
     knie = w_th - w_sh
@@ -233,7 +238,7 @@ def analyse(K, S, breite, fps, tempo=None, groesse=None):
         hinweise.append('Das Bein war oft verdeckt oder unscharf. Die Werte sind deshalb unsicherer.')
 
     return {
-        'fps': fps, 'n': N, 'gespiegelt': gespiegelt, 'seite': seite, 'pxcm': pxcm, 'boden': boden, 'werte': m,
+        'tempo': tempo, 'fps': fps, 'n': N, 'gespiegelt': gespiegelt, 'seite': seite, 'pxcm': pxcm, 'boden': boden, 'werte': m,
         'ics': [{'f': float(a), 'cm': float(c)} for a, c in zip(ic, werte)],
         'kniekurve': kurve(knie, 101), 'bein': X, 'oben': O, 'unterschenkel_cm': shank / pxcm,
         'hinweise': hinweise,

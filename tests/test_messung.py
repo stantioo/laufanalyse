@@ -56,6 +56,12 @@ class Messung(unittest.TestCase):
         self.assertEqual(r['pruefung']['verworfen'], 0)
         return r
 
+    def test_tempo_aus_dem_video(self):
+        for tempo, kadenz, kontakt in ((8.0, 158.0, 0.34), (11.0, 172.0, 0.27), (16.0, 184.0, 0.21)):
+            r = analyse(*figur(tempo=tempo, kadenz=kadenz, kontakt=kontakt), None, 87 / 0.491)
+            self.assertAlmostEqual(r['tempo'], tempo, delta=0.07 * tempo)
+            self.assertAlmostEqual(r['werte']['heel'], 17.0, delta=3.5)
+
     def test_laufband(self): self.assertEqual(self.pruefe()['seite'], 'R')
     def test_landung_unter_dem_koerper(self): self.pruefe(ferse_cm=6.0)
     def test_langsam(self): self.pruefe(tempo=8.0, kadenz=158.0, kontakt=0.34, ferse_cm=14.0)
@@ -84,6 +90,7 @@ class Messung(unittest.TestCase):
 
     def test_tempo_schreibweisen(self):
         self.assertEqual(paar('10,5=a.mp4'), (10.5, 'a.mp4'))
+        self.assertEqual(paar('a b.mp4'), (None, 'a b.mp4'))
         self.assertAlmostEqual(paar('5:00/km=a.mp4')[0], 12.0)
 
 
