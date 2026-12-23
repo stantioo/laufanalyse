@@ -451,22 +451,6 @@ $('avoid').innerHTML=AVOID.map(([t,p])=>`<div class="av"><span class="x"></span>
 document.addEventListener('click',e=>{if(!e.target.closest('.icsbtn'))return;e.preventDefault();const d=RET.toISOString().slice(0,10).replace(/-/g,'');const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//stantioo lab//Laufanalyse//DE','BEGIN:VEVENT','UID:nachtest-'+d+'@stantioo','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;VALUE=DATE:'+d,'SUMMARY:Laufanalyse Nachtest','DESCRIPTION:'+(B.retestgoal+' Gleiche Tempi, gleiche Kameraposition.').replace(/([,;])/g,'\\$1'),'END:VEVENT','END:VCALENDAR'].join('\r\n');
  if(window.godmode&&godmode.download){godmode.download('nachtest.ics',ics,'text/calendar');return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='nachtest.ics';a.click()});
 
-/* ================= 10 App-Beta =================
-   Die Anmeldung auf stantioo.com nimmt Anfragen nur von der eigenen Seite an. In einer heruntergeladenen Datei
-   geht das Formular deshalb nicht. Bis der Server das erlaubt, führt der Kasten zur Instagram-Nachricht.
-   Danach BETA_FORMULAR auf true setzen. */
-const BETA_FORMULAR=false,FORM_URL='https://stantioo.com/api/anmelden',T0=Date.now();
-$('signup').hidden=!BETA_FORMULAR;$('betadm').hidden=BETA_FORMULAR;
-$('signup').onsubmit=async e=>{e.preventDefault();const f=e.target,m=$('smsg'),v=n=>f.elements[n].value.trim(),b=f.querySelector('button');
- const say=(t,ok)=>{m.textContent=t;m.className='smsg '+(ok?'ok':'bad');b.disabled=!!ok};
- if(!v('vorname'))return say('Bitte gib deinen Vornamen ein.');
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email')))return say('Bitte prüf deine E-Mail-Adresse.');
- if(!f.elements.einwilligung.checked)return say('Bitte bestätige die Einwilligung.');
- say('Einen Moment …',true);
- try{const j=await (await fetch(FORM_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({vorname:v('vorname'),email:v('email'),einwilligung:true,website:v('website'),t:Date.now()-T0,quelle:'laufanalyse-beta',profil:PT.n})})).json();
-  if(j.ok){f.classList.add('done');say(j.status==='bestaetigen'?'Fast geschafft: Bestätige die Mail in deinem Postfach, dann stehst du auf der Beta-Liste.':'Du stehst schon auf der Beta-Liste.',true)}
-  else say(j.fehler==='zu_viele'?'Zu viele Versuche, bitte später noch einmal.':j.fehler==='email'?'Bitte prüf deine E-Mail-Adresse.':'Das hat nicht geklappt. Bitte versuch es später noch einmal.')}
- catch(_){say('Keine Verbindung. Bitte versuch es später noch einmal.')}};
 
 /* Stapelkarten: hohe Karten erst kleben, wenn ihr Ende sichtbar ist */
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('why'))stackTops()},true);

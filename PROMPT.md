@@ -1,6 +1,6 @@
 # Deine Laufanalyse mit Claude
 
-1. **Filmen:** genau von der Seite, Handy auf Hüfthöhe, ganzer Körper im Bild. 10 Sekunden reichen, keine Zeitlupe.
+1. **Filmen:** genau von der Seite, Handy auf Hüfthöhe, ganzer Körper im Bild. 10 Sekunden reichen, in HD mit 60 Bildern pro Sekunde. Keine Zeitlupe, kein 4K.
 2. **In Claude** (App oder Browser, kostenlos reicht) das Video anhängen und diesen Text dazu senden:
 
 ```
