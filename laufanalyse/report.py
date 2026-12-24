@@ -79,7 +79,7 @@ def seite_bauen(D, lauf, ordner, nr):
     med = np.median([c['cm'] for c in ics])
     best = min(ics, key=lambda c: abs(c['cm'] - med))
     clip = os.path.join(ordner, f'seite{nr}.mp4')
-    jpg = clip_schreiben(lauf['pfad'], info, lauf['start'], matrizen(z, x0, y0, info['w'], r['gespiegelt']), (B, H), clip, {best['f']})
+    jpg, film = clip_schreiben(lauf['pfad'], info, lauf['start'], matrizen(z, x0, y0, info['w'], r['gespiegelt']), (B, H), clip, {best['f']})
     m, name = r['werte'], zahl(lauf['tempo'])
     pxcm = round(r['pxcm'] * z, 3)
     D['tempi'].append(name)
@@ -90,7 +90,7 @@ def seite_bauen(D, lauf, ordner, nr):
                       'R': [[0, 0]] + np.rint(Xw[best['f']]).astype(int).tolist()})
     D['ov'].append({'fps': r['fps'], 'n': N, 'pxcm': pxcm, 'ground': round(float(np.median(boden)), 1), 'R': packen(Xw), 'ic': ics,
                     'U': packen(np.stack([Ow[:, 3], Ow[:, 0], Ow[:, 1], Ow[:, 2], Xw[:, 0]], 1), 2)})
-    return clip, jpg[best['f']]
+    return clip, jpg[best['f']], film
 
 
 def hinten_bauen(D, lauf, ordner, nr):
@@ -102,13 +102,13 @@ def hinten_bauen(D, lauf, ordner, nr):
     z, x0, y0 = ausschnitt(oben, np.full(len(P), np.percentile(unten, 95)), P[:, [0, 4], 0].mean(1) + 0.04 * B, info['w'], info['h'], r['fps'])
     Pw = P * z - np.stack([x0, y0], 1)[:, None]
     clip = os.path.join(ordner, f'hinten{nr}.mp4')
-    clip_schreiben(lauf['pfad'], info, lauf['start'], matrizen(z, x0, y0, info['w'], False), (B, H), clip)
+    _, film = clip_schreiben(lauf['pfad'], info, lauf['start'], matrizen(z, x0, y0, info['w'], False), (B, H), clip)
     D['hinten']['tempi'].append(zahl(lauf['tempo']))
     for s in 'LR':
         D['hinten'][s].append(round(r['fuss'][s], 1))
         D['hinten']['knie' + s].append(round(r['knie'][s], 1))
     D['hinten']['ov'].append({'fps': r['fps'], 'n': len(P), 'P': packen(Pw, 2), 'ic': r['ics']})
-    return clip
+    return clip, film
 
 
 def bauen(person, laeufe, hinten, ziel, ordner, ki=None):
@@ -120,8 +120,10 @@ def bauen(person, laeufe, hinten, ziel, ordner, ki=None):
     teile = [seite_bauen(D, l, ordner, i) for i, l in enumerate(laeufe)]
     hclips = [hinten_bauen(D, l, ordner, i) for i, l in enumerate(hinten)]
     video = lambda p: daten_uri(open(p, 'rb').read(), 'video/mp4')
-    D['videos'], D['bilder'] = [video(c) for c, _ in teile], [daten_uri(j, 'image/jpeg') for _, j in teile]
-    D['videosHinten'] = [video(c) for c in hclips]
+    D['videos'], D['bilder'] = [video(c) for c, _, _ in teile], [daten_uri(j, 'image/jpeg') for _, j, _ in teile]
+    D['videosHinten'] = [video(c) for c, _ in hclips]
+    film = lambda f: {'schritt': f['schritt'], 'bilder': [base64.b64encode(b).decode() for b in f['bilder']]}
+    D['filme'], D['filmeHinten'] = [film(f) for _, _, f in teile], [film(f) for _, f in hclips]
     D['studien'] = json.loads(text('studien.json'))
     # </script> in Namen kann die Seite sonst aufbrechen
     js = 'const D=' + json.dumps(D, separators=(',', ':'), ensure_ascii=False).replace('<', '\\u003c') + ';\n' + text('report.js')

@@ -231,7 +231,23 @@ function quad0(){const cv=$('quad'),W=cv.clientWidth,H=Math.min(440,Math.max(260
 /* ================= 03 Video ================= */
 const RUHE=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const V={view:'side',t:PR,rt:0,rate:1,lay:{skel:true,upper:true,ideal:true,lot:true,trail:true},rlay:{axes:true,mid:true,spur:true},hold:-1,last:null,playing:false};
-const vid=$('vid'),vcv=$('vcv');
+const vcv=$('vcv');
+/* Ersatz, wo Videos gesperrt sind (Vorschau in der Claude-App) oder nicht anlaufen: derselbe Lauf als Einzelbilder, bedient sich wie ein Video */
+const FILM={i:null,t:0,seit:0,playbackRate:1,paused:true,fps:30,duration:0,
+ laden(o,fps){this.fps=fps/o.schritt;this.i=o.bilder.map(b=>{const m=new Image();m.decoding='async';m.src='data:image/jpeg;base64,'+b;return m});this.duration=this.i.length/this.fps;this.t=0;this.seit=performance.now();this.alt=-1},
+ get currentTime(){return this.paused||!this.duration?this.t:(this.t+(performance.now()-this.seit)/1000*this.playbackRate)%this.duration},
+ set currentTime(v){this.t=Math.max(0,Math.min(v,this.duration-.001));this.seit=performance.now()},
+ play(){if(this.paused){this.seit=performance.now();this.paused=false}return Promise.resolve()},
+ pause(){this.t=this.currentTime;this.paused=true},
+ tempo(r){this.currentTime=this.currentTime;this.playbackRate=r},
+ malen(){const k=Math.min(this.i.length-1,Math.floor(this.currentTime*this.fps+.01)),m=this.i[k];if(k===this.alt||!m.complete||!m.naturalWidth)return;const c=$('vbild');if(c.width!==m.naturalWidth){c.width=m.naturalWidth;c.height=m.naturalHeight}c.getContext('2d').drawImage(m,0,0);this.alt=k}};
+const vfilm=$('vid');let vid=vfilm,vuhr=0;
+function ersatz(){if(vid===FILM)return;clearTimeout(vuhr);vid=FILM;vfilm.pause();vfilm.style.visibility='hidden';filmLaden();FILM.playbackRate=V.rate;if(V.playing)FILM.play()}
+const filmLaden=()=>{const s=V.view==='side';FILM.laden((s?D.filme:D.filmeHinten)[s?V.t:V.rt],curOv().fps)};
+const vtempo=r=>{if(vid===FILM)FILM.tempo(r);else vid.playbackRate=r};
+/* Kommt nach zwei Sekunden kein Bild, übernimmt der Ersatz. Abgelehntes Abspielen (Stromsparmodus) ebenso. */
+const vstart=()=>{if(vid===vfilm&&vfilm.readyState<2){clearTimeout(vuhr);vuhr=setTimeout(()=>{if(vfilm.readyState<2)ersatz()},2000)}vid.play().catch(e=>{if(e.name!=='AbortError')ersatz()})};
+vfilm.addEventListener('error',ersatz);
 const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></svg>';
 const views=[['side','Seitlich']].concat(REAR?[['rear','Von hinten']]:[]);
 if(views.length<2)$('vviewwrap').style.display='none';
@@ -241,12 +257,12 @@ vTempo();
 const LAYS={side:[['skel','Bein','#F5ECE8'],['upper','Oberkörper und Arm','#F5ECE8'],['ideal','Elite-Bein',BLUE],['lot','Lot durch die Hüfte',`rgba(${INK},.6)`],['trail','Fersenspur',WINE]],rear:[['axes','Beinachsen','#F5ECE8'],['mid','Körpermitte',BLUE],['spur','Fußspur',WINE]]};
 function drawLay(){const lay=V.view==='side'?V.lay:V.rlay;$('vlay').innerHTML=LAYS[V.view].map(([k,l,col])=>`<button class="btn sm lay ${lay[k]?'on':''}" data-k="${k}"><span class="sw" style="color:${col}"></span>${l}</button>`).join('')}drawLay();
 $('vlay').onclick=e=>{const b=e.target.closest('button');if(!b)return;const lay=V.view==='side'?V.lay:V.rlay;lay[b.dataset.k]=!lay[b.dataset.k];drawLay()};
-const setPlay=p=>{V.playing=p;$('vpp').setAttribute('aria-label',p?'Pause':'Abspielen');$('vpp').innerHTML=p?PAUSE:PLAY;$('vwrap').classList.toggle('playing',p);if(p){vid.playbackRate=V.rate;vid.play().catch(()=>{})}else vid.pause()};
+const setPlay=p=>{V.playing=p;$('vpp').setAttribute('aria-label',p?'Pause':'Abspielen');$('vpp').innerHTML=p?PAUSE:PLAY;$('vwrap').classList.toggle('playing',p);if(p){vtempo(V.rate);vstart()}else vid.pause()};
 $('vpp').onclick=()=>setPlay(!V.playing);$('vbig').onclick=()=>setPlay(true);
-$('vrate').onclick=()=>{V.rate=V.rate===1?.5:V.rate===.5?.25:1;$('vrate').textContent=fx(V.rate,V.rate===1?0:V.rate===.5?1:2).replace(/,0+$/,'')+'×';vid.playbackRate=V.rate};
+$('vrate').onclick=()=>{V.rate=V.rate===1?.5:V.rate===.5?.25:1;$('vrate').textContent=fx(V.rate,V.rate===1?0:V.rate===.5?1:2).replace(/,0+$/,'')+'×';vtempo(V.rate)};
 $('vbar').onclick=e=>{const b=$('vbar').getBoundingClientRect();vid.currentTime=(e.clientX-b.left)/b.width*(vid.duration||8)};
 function curOv(){return V.view==='side'?D.ov[V.t]:REAR.ov[V.rt]}
-function loadV(){V.last=null;vid.src=V.view==='side'?VID[V.t]:RVID[V.rt];vid.playbackRate=V.rate;const ov=curOv(),n=(ov.R||ov.P).length;$('vmarks').innerHTML=(ov.ic||[]).map(x=>`<u style="left:${x.f/n*100}%"></u>`).join('');if(V.playing)vid.play().catch(()=>{});ro(0)}
+function loadV(){V.last=null;if(vid===FILM)filmLaden();else vid.src=V.view==='side'?VID[V.t]:RVID[V.rt];vtempo(V.rate);const ov=curOv(),n=(ov.R||ov.P).length;$('vmarks').innerHTML=(ov.ic||[]).map(x=>`<u style="left:${x.f/n*100}%"></u>`).join('');V.hold=-1;if(V.playing)vstart();ro(0)}
 function ro(f){if(V.view==='rear'){const r=REAR;$('vro').innerHTML=`<div><div class="k">Einzelbild</div><div class="v">${f}<span class="k3" style="font-size:11px"> / ${curOv().n}</span></div></div><div><div class="k">Tempo</div><div class="v">${REAR.tempi[V.rt]}<span class="k3" style="font-size:11px"> km/h</span></div></div><div><div class="k">Fuß zur Mitte, links</div><div class="v">${fx(r.L[V.rt])}<span class="k3"> cm</span></div></div><div><div class="k">Fuß zur Mitte, rechts</div><div class="v">${fx(r.R[V.rt])}<span class="k3"> cm</span></div></div>`;return}
  $('vro').innerHTML=`<div><div class="k">Einzelbild</div><div class="v">${f}<span class="k3" style="font-size:11px"> / ${curOv().n}</span></div></div><div><div class="k">Letztes Aufsetzen</div><div class="v w">${V.last?fx(V.last.cm)+'<span style="font-size:11px"> cm</span>':'Noch keins'}</div></div><div><div class="k">Median bei ${kmh(SP[V.t])}</div><div class="v">${fx(val('heel',V.t))}<span class="k3" style="font-size:11px"> cm</span></div></div><div><div class="k">Zielbereich</div><div class="v b">4 bis 9<span style="font-size:11px"> cm</span></div></div>`}
 let lastF=-1;
@@ -273,9 +289,9 @@ function vdraw(){const W=vcv.clientWidth,H=vcv.clientHeight;if(!W||!H)return;con
  if(ic&&f-ic.f<.4*ov.fps){const y=g+8;c.strokeStyle=WINE;c.lineWidth=1.6;c.beginPath();c.moveTo(R[1][0],y);c.lineTo(R[4][0],y);c.moveTo(R[1][0],y-6);c.lineTo(R[1][0],y+6);c.moveTo(R[4][0],y-6);c.lineTo(R[4][0],y+6);c.stroke();
   c.font='600 16px '+MONO;c.fillStyle=WINE;c.textAlign='left';c.fillText(fx(ic.cm)+' cm',Math.max(R[1][0],R[4][0])+12,y-10)}
  if(f!==lastF){lastF=f;ro(f)}
- if(ic&&f-ic.f<4&&V.hold!==ic.f&&V.playing&&!RUHE){V.hold=ic.f;vid.pause();setTimeout(()=>{if(V.playing)vid.play().catch(()=>{})},650)}}
-(function loop(){vdraw();requestAnimationFrame(loop)})();
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){if(!V.seen){V.seen=1;if(!RUHE)setPlay(true)}else if(V.playing)vid.play().catch(()=>{})}else vid.pause()}),{threshold:.3});io.observe($('vwrap'));
+ if(ic&&f-ic.f<4&&V.hold!==ic.f&&V.playing&&!RUHE){V.hold=ic.f;vid.pause();setTimeout(()=>{if(V.playing)vstart()},650)}}
+(function loop(){if(vid===FILM)FILM.malen();vdraw();requestAnimationFrame(loop)})();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){if(!V.seen){V.seen=1;if(!RUHE)setPlay(true)}else if(V.playing)vstart()}else vid.pause()}),{threshold:.3});io.observe($('vwrap'));
 $('vpp').innerHTML=PLAY;
 
 /* ================= 04 Fußbahn ================= */

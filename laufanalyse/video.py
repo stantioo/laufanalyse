@@ -88,21 +88,26 @@ def ffmpeg():
     return imageio_ffmpeg.get_ffmpeg_exe()
 
 
+FILM = (324, 456)                                # Größe der Einzelbilder für die Ersatz-Wiedergabe
+
+
 def clip_schreiben(pfad, info, start, matrizen, groesse, out, standbilder=()):
-    """Schneidet je Bild den Ausschnitt laut 2x3-Matrix aus, schreibt ein kleines Schwarz-Weiß-Video
-    und gibt die gewünschten Standbilder als JPEG zurück."""
+    """Schneidet je Bild den Ausschnitt laut 2x3-Matrix aus, schreibt ein kleines Schwarz-Weiß-Video und gibt die gewünschten
+    Standbilder als JPEG zurück, dazu den Lauf als Einzelbilder. Die braucht der Bericht, wo Videos gesperrt sind (Vorschau der Claude-App)."""
     w, h = groesse
     p = subprocess.Popen([ffmpeg(), '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'gray', '-s', f'{w}x{h}',
                           '-r', f'{info["fps"]:.6f}', '-i', '-', '-an', '-c:v', 'libx264', '-preset', 'medium', '-crf', '31',
                           '-g', '30', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
-    jpgs = {}
+    jpgs, film, schritt = {}, [], max(1, int(round(info['fps'] / 30)))
     for k, img in bilder(pfad, info, start, len(matrizen)):
         g = cv2.warpAffine(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), np.asarray(matrizen[k], np.float64), (w, h),
                            flags=cv2.INTER_AREA, borderMode=cv2.BORDER_CONSTANT, borderValue=14)
         p.stdin.write(g.tobytes())
+        if k % schritt == 0:
+            film.append(cv2.imencode('.jpg', cv2.resize(g, FILM, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 50])[1].tobytes())
         if k in standbilder:
             jpgs[k] = cv2.imencode('.jpg', g, [cv2.IMWRITE_JPEG_QUALITY, 84])[1].tobytes()
     p.stdin.close()
     if p.wait():
         raise RuntimeError('ffmpeg konnte das Video nicht schreiben')
-    return jpgs
+    return jpgs, {'schritt': schritt, 'bilder': film}

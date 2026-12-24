@@ -24,5 +24,9 @@ daraus ihre persönliche Auswertung und ihren Plan. Alle Zahlen kommen aus dem P
 6. Bei `FERTIG` gibst du der Person die Datei `laufanalyse.html`. Schreib dazu höchstens fünf Sätze auf Deutsch: die wichtigste Erkenntnis, den
    ersten Schritt aus dem Plan und jeden `HINWEIS`. Sag dazu, dass sie die Datei am besten im Browser öffnet und dir hier Fragen stellen kann.
 
+Lassen sich die Pakete nicht installieren, hat deine Code-Umgebung kein Internet. Dann hilft nur dieser Schalter, nenn der Person beide Wege:
+Deutsch: Einstellungen, Funktionen, „Allow network egress“ einschalten. Englisch: Settings, Capabilities, turn on “Allow network egress”. Er kann
+auch „Use the internet while making files“ heißen. Danach Video und Prompt in einem neuen Chat noch einmal schicken.
+
 Erscheint `ABBRUCH`, gib den Text dahinter weiter, er erklärt, was beim Filmen zu ändern ist. Bei jedem anderen Fehler zeig die letzten Zeilen der
 Ausgabe. Baue keine eigene Auswertung als Ersatz.
